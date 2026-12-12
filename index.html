@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كشف حساب العمال</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif}
+body{margin:0;background:#f3f4f6;color:#1f2937;padding-bottom:80px}
+.top{background:#0097a7;color:#fff;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.btn{border:none;padding:7px 11px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px}
+.bar{background:#e0f7fa;padding:8px 12px;display:flex;gap:8px}
+.bar select{flex:1;padding:8px;border:1px solid #80deea;border-radius:6px;font-weight:bold;background:#fff}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
+th{background:#00acc1;color:#fff;padding:9px 4px;border:1px solid #fff}
+td{border:1px solid #e5e7eb;padding:8px 4px;text-align:center;font-weight:600;cursor:pointer}
+.w-on{background:#a5d6a7;color:#1b5e20}
+.s-on{background:#ef9a9a;color:#b71c1c}
+.bot{position:fixed;bottom:0;left:0;right:0;background:#e5e7eb;border-top:2px solid #cbd5e1;padding:10px 15px 10px 75px;display:flex;justify-content:space-between;z-index:9}
+.fab{position:fixed;bottom:13px;left:15px;width:52px;height:52px;border-radius:50%;background:#0288d1;color:#fff;border:none;font-size:30px;box-shadow:0 4px 10px rgba(0,0,0,.3);z-index:11;cursor:pointer}
+.mod{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;align-items:center;justify-content:center;padding:15px}
+.box{background:#fff;width:100%;max-width:380px;border-radius:12px;padding:16px}
+.box input,.box select{width:100%;padding:10px;margin:6px 0 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+.p-head{display:none;background:#0097a7;color:#fff;padding:10px;text-align:center}
+@media print{.top,.bar,.fab{display:none!important}.p-head{display:block!important}.bot{position:static;padding-left:15px}body{padding:0}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div onclick="openSet()" style="cursor:pointer">
+    <div id="hW" style="font-size:18px;font-weight:bold">اسم العامل</div>
+    <div id="hS" style="font-size:12px;opacity:.9">اسم المحل</div>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="btn" style="background:rgba(255,255,255,.25);color:#fff" onclick="openSet()">الاسم</button>
+    <button class="btn" style="background:#fff;color:#d32f2f" onclick="window.print()">PDF</button>
+  </div>
+</div>
+
+<div class="bar">
+  <select id="mSel" onchange="draw()"></select>
+  <select id="ySel" onchange="draw()"><option>2025</option><option>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option></select>
+</div>
+
+<div class="p-head"><h3 id="pS" style="margin:0"></h3><div id="pW"></div></div>
+
+<table>
+  <thead><tr><th>اليوم</th><th>الشغل (عدد)</th><th>السحبية</th><th>التاريخ</th><th>ملاحظة</th></tr></thead>
+  <tbody id="tb"></tbody>
+</table>
+
+<div class="bot">
+  <div><small>إجمالي الشغل:</small><br><b id="tW" style="color:#1b5e20;font-size:16px">0 قطعة</b></div>
+  <div><small>إجمالي السحبية:</small><br><b id="tS" style="color:#b71c1c;font-size:16px">0</b></div>
+</div>
+
+<button class="fab" onclick="openAdd(new Date().getDate())">+</button>
+
+<div class="mod" id="mAdd">
+  <div class="box">
+    <h3 style="margin-top:0;color:#00838f">تسجيل حركة يوم</h3>
+    <label>اليوم:</label><select id="dSel" onchange="fillDay()"></select>
+    <label>الشغل (عدد القطع):</label><input type="number" id="iW" placeholder="0">
+    <label>السحبية (المبلغ):</label><input type="number" id="iS" placeholder="0">
+    <label>ملاحظة:</label><input type="text" id="iN" placeholder="اختياري">
+    <div style="display:flex;gap:8px">
+      <button class="btn" style="flex:1;background:#0097a7;color:#fff;padding:12px" onclick="saveDay()">حفظ</button>
+      <button class="btn" style="background:#e5e7eb;padding:12px" onclick="closeM()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="mod" id="mSet">
+  <div class="box">
+    <h3 style="margin-top:0;color:#00838f">بيانات المحل والعامل</h3>
+    <label>اسم المحل:</label><input type="text" id="sName">
+    <label>اسم العامل:</label><input type="text" id="wName">
+    <div style="display:flex;gap:8px">
+      <button class="btn" style="flex:1;background:#0097a7;color:#fff;padding:12px" onclick="saveSet()">حفظ</button>
+      <button class="btn" style="background:#e5e7eb;padding:12px" onclick="closeM()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const now=new Date(), mNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'], dNames=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+mNames.forEach((n,i)=>mSel.innerHTML+=`<option value="${i+1}">${i+1} - ${n}</option>`);
+mSel.value=now.getMonth()+1; ySel.value=now.getFullYear();
+let db=JSON.parse(localStorage.getItem('wDB')||'{}'), shop=localStorage.getItem('wShop')||'اسم المحل', worker=localStorage.getItem('wWork')||'اسم العامل';
+
+function key(){return `${worker}_${ySel.value}_${mSel.value}`}
+function draw(){
+  hS.innerText=pS.innerText=shop; hW.innerText=worker; pW.innerText=`العامل: ${worker} | الشهر: ${mSel.value}/${ySel.value}`;
+  let m=+mSel.value, y=+ySel.value, days=new Date(y,m,0).getDate(), data=db[key()]||{}, tw=0, ts=0, html='';
+  for(let d=1;d<=days;d++){
+    let dn=dNames[new Date(y,m-1,d).getDay()], it=data[d]||{w:0,s:0,n:''}, w=+it.w||0, s=+it.s||0; tw+=w; ts+=s;
+    html+=`<tr onclick="openAdd(${d})"><td style="background:#f8fafc">${dn}</td><td class="${w>0?'w-on':''}">${w||'-'}</td><td class="${s>0?'s-on':''}">${s||'-'}</td><td>${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}</td><td style="text-align:right">${it.n||''}</td></tr>`;
+  }
+  tb.innerHTML=html; tW.innerText=tw.toLocaleString()+' قطعة'; tS.innerText=ts.toLocaleString();
+}
+function openAdd(d){
+  let m=+mSel.value, y=+ySel.value, days=new Date(y,m,0).getDate(); dSel.innerHTML='';
+  for(let i=1;i<=days;i++) dSel.innerHTML+=`<option value="${i}" ${i==d?'selected':''}>${i}/${m} (${dNames[new Date(y,m-1,i).getDay()]})</option>`;
+  fillDay(); mAdd.style.display='flex';
+}
+function fillDay(){let it=(db[key()]||{})[dSel.value]||{}; iW.value=it.w||''; iS.value=it.s||''; iN.value=it.n||'';}
+function saveDay(){let k=key(); db[k]=db[k]||{}; db[k][dSel.value]={w:iW.value,s:iS.value,n:iN.value}; localStorage.setItem('wDB',JSON.stringify(db)); closeM(); draw();}
+function openSet(){sName.value=shop=='اسم المحل'?'':shop; wName.value=worker=='اسم العامل'?'':worker; mSet.style.display='flex';}
+function saveSet(){if(sName.value.trim())shop=sName.value.trim(); if(wName.value.trim())worker=wName.value.trim(); localStorage.setItem('wShop',shop); localStorage.setItem('wWork',worker); closeM(); draw();}
+function closeM(){mAdd.style.display='none'; mSet.style.display='none';}
+draw();
+</script>
+</body>
+</html>
