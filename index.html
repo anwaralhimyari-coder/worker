@@ -1,115 +1,548 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>كشف حساب العمال</title>
-<style>
-*{box-sizing:border-box;font-family:system-ui,sans-serif}
-body{margin:0;background:#f3f4f6;color:#1f2937;padding-bottom:80px}
-.top{background:#0097a7;color:#fff;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-.btn{border:none;padding:7px 11px;border-radius:6px;font-weight:bold;cursor:pointer;font-size:13px}
-.bar{background:#e0f7fa;padding:8px 12px;display:flex;gap:8px}
-.bar select{flex:1;padding:8px;border:1px solid #80deea;border-radius:6px;font-weight:bold;background:#fff}
-table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
-th{background:#00acc1;color:#fff;padding:9px 4px;border:1px solid #fff}
-td{border:1px solid #e5e7eb;padding:8px 4px;text-align:center;font-weight:600;cursor:pointer}
-.w-on{background:#a5d6a7;color:#1b5e20}
-.s-on{background:#ef9a9a;color:#b71c1c}
-.bot{position:fixed;bottom:0;left:0;right:0;background:#e5e7eb;border-top:2px solid #cbd5e1;padding:10px 15px 10px 75px;display:flex;justify-content:space-between;z-index:9}
-.fab{position:fixed;bottom:13px;left:15px;width:52px;height:52px;border-radius:50%;background:#0288d1;color:#fff;border:none;font-size:30px;box-shadow:0 4px 10px rgba(0,0,0,.3);z-index:11;cursor:pointer}
-.mod{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;align-items:center;justify-content:center;padding:15px}
-.box{background:#fff;width:100%;max-width:380px;border-radius:12px;padding:16px}
-.box input,.box select{width:100%;padding:10px;margin:6px 0 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
-.p-head{display:none;background:#0097a7;color:#fff;padding:10px;text-align:center}
-@media print{.top,.bar,.fab{display:none!important}.p-head{display:block!important}.bot{position:static;padding-left:15px}body{padding:0}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>كشف حساب العمال — Hisabi Workers</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #059669;
+      --accent-hover: #047857;
+      --danger: #dc2626;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1, h2, h3 { margin: 0 0 10px; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    input, select, button {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    button.danger { background: var(--danger); }
+    .btn-sm {
+      width: auto;
+      padding: 7px 12px;
+      font-size: 0.88rem;
+      margin-bottom: 0;
+    }
+    .alert {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    body.light .alert { color: #991b1b; }
+    .ok {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--accent);
+      color: #a7f3d0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    body.light .ok { color: #065f46; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 9px 6px;
+      text-align: right;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tabs button { margin-bottom: 0; }
+    .hidden { display: none !important; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .stat {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat strong { display: block; font-size: 1.1rem; color: var(--accent); }
+    #recaptcha-container { margin-bottom: 10px; }
+  </style>
 </head>
 <body>
+  <div class="container">
+    <div class="card row">
+      <div>
+        <h1>كشف حساب العمال</h1>
+        <div class="muted" id="syncStatus">وضع غير متصل — جاهز للمزامنة السحابية</div>
+      </div>
+      <div class="row" style="gap:8px;">
+        <button class="secondary btn-sm" id="themeBtn" type="button">الوضع النهاري</button>
+        <button class="danger btn-sm hidden" id="logoutBtn" type="button">خروج</button>
+      </div>
+    </div>
 
-<div class="top">
-  <div onclick="openSet()" style="cursor:pointer">
-    <div id="hW" style="font-size:18px;font-weight:bold">اسم العامل</div>
-    <div id="hS" style="font-size:12px;opacity:.9">اسم المحل</div>
-  </div>
-  <div style="display:flex;gap:8px">
-    <button class="btn" style="background:rgba(255,255,255,.25);color:#fff" onclick="openSet()">الاسم</button>
-    <button class="btn" style="background:#fff;color:#d32f2f" onclick="window.print()">PDF</button>
-  </div>
-</div>
+    <div id="alertBox" class="alert"></div>
+    <div id="okBox" class="ok"></div>
 
-<div class="bar">
-  <select id="mSel" onchange="draw()"></select>
-  <select id="ySel" onchange="draw()"><option>2025</option><option>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option></select>
-</div>
+    <!-- شاشة تسجيل الدخول -->
+    <div class="card" id="authCard">
+      <div class="tabs">
+        <button type="button" id="tabEmailBtn">البريد الإلكتروني</button>
+        <button type="button" class="secondary" id="tabPhoneBtn">رقم الهاتف (OTP)</button>
+      </div>
 
-<div class="p-head"><h3 id="pS" style="margin:0"></h3><div id="pW"></div></div>
+      <div id="emailAuthForm">
+        <h2>تسجيل الدخول / إنشاء حساب</h2>
+        <input type="email" id="emailInput" placeholder="البريد الإلكتروني (example@mail.com)" autocomplete="email" />
+        <input type="password" id="passwordInput" placeholder="كلمة المرور (6 أحرف فأكثر)" autocomplete="current-password" />
+        <div class="row" style="gap:8px;">
+          <button type="button" id="loginEmailBtn">دخول</button>
+          <button type="button" class="secondary" id="signupEmailBtn">حساب جديد</button>
+        </div>
+      </div>
 
-<table>
-  <thead><tr><th>اليوم</th><th>الشغل (عدد)</th><th>السحبية</th><th>التاريخ</th><th>ملاحظة</th></tr></thead>
-  <tbody id="tb"></tbody>
-</table>
+      <div id="phoneAuthForm" class="hidden">
+        <h2>الدخول برقم الهاتف</h2>
+        <input type="tel" id="phoneInput" placeholder="رقم الهاتف مع المفتاح الدولي (مثال: +967770000000)" />
+        <div id="recaptcha-container"></div>
+        <button type="button" id="sendOtpBtn">إرسال رمز التحقق</button>
+        <div id="otpStep" class="hidden">
+          <input type="text" id="otpInput" placeholder="أدخل رمز OTP المكون من 6 أرقام" />
+          <button type="button" id="verifyOtpBtn">تأكيد الرمز والدخول</button>
+        </div>
+      </div>
+    </div>
 
-<div class="bot">
-  <div><small>إجمالي الشغل:</small><br><b id="tW" style="color:#1b5e20;font-size:16px">0 قطعة</b></div>
-  <div><small>إجمالي السحبية:</small><br><b id="tS" style="color:#b71c1c;font-size:16px">0</b></div>
-</div>
+    <!-- شاشة التطبيق الرئيسية -->
+    <div id="appCard" class="hidden">
+      <div class="card">
+        <div class="row">
+          <div>
+            <strong>الحساب النشط:</strong>
+            <span id="userLabel" class="muted"></span>
+          </div>
+          <div class="row" style="gap:6px;">
+            <button type="button" class="secondary btn-sm" id="syncNowBtn">مزامنة الآن</button>
+            <button type="button" class="secondary btn-sm" id="shareWaBtn">مشاركة واتساب</button>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <span class="muted">إجمالي الإنتاج</span>
+            <strong id="totalEarned">0</strong>
+          </div>
+          <div class="stat">
+            <span class="muted">إجمالي المسحوبات</span>
+            <strong id="totalWithdrawn">0</strong>
+          </div>
+          <div class="stat">
+            <span class="muted">الصافي المستحق</span>
+            <strong id="totalBalance">0</strong>
+          </div>
+        </div>
+      </div>
 
-<button class="fab" onclick="openAdd(new Date().getDate())">+</button>
+      <div class="card">
+        <h2>إضافة قيد جديد</h2>
+        <form id="entryForm">
+          <input type="text" id="workerName" placeholder="اسم العامل (مثال: أحمد)" required />
+          <select id="entryType">
+            <option value="production">إنتاج / أجر بالقطعة</option>
+            <option value="withdrawal">سلفة / سحب نقدي</option>
+          </select>
+          <input type="number" id="entryAmount" placeholder="المبلغ" min="0" step="0.01" required />
+          <input type="text" id="entryNote" placeholder="ملاحظة (عدد الثياب أو البيان)" />
+          <button type="submit">حفظ القيد</button>
+        </form>
+      </div>
 
-<div class="mod" id="mAdd">
-  <div class="box">
-    <h3 style="margin-top:0;color:#00838f">تسجيل حركة يوم</h3>
-    <label>اليوم:</label><select id="dSel" onchange="fillDay()"></select>
-    <label>الشغل (عدد القطع):</label><input type="number" id="iW" placeholder="0">
-    <label>السحبية (المبلغ):</label><input type="number" id="iS" placeholder="0">
-    <label>ملاحظة:</label><input type="text" id="iN" placeholder="اختياري">
-    <div style="display:flex;gap:8px">
-      <button class="btn" style="flex:1;background:#0097a7;color:#fff;padding:12px" onclick="saveDay()">حفظ</button>
-      <button class="btn" style="background:#e5e7eb;padding:12px" onclick="closeM()">إلغاء</button>
+      <div class="card">
+        <h2>سجل القيود</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>العامل</th>
+              <th>النوع</th>
+              <th>المبلغ</th>
+              <th>ملاحظة</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="entriesBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
-</div>
 
-<div class="mod" id="mSet">
-  <div class="box">
-    <h3 style="margin-top:0;color:#00838f">بيانات المحل والعامل</h3>
-    <label>اسم المحل:</label><input type="text" id="sName">
-    <label>اسم العامل:</label><input type="text" id="wName">
-    <div style="display:flex;gap:8px">
-      <button class="btn" style="flex:1;background:#0097a7;color:#fff;padding:12px" onclick="saveSet()">حفظ</button>
-      <button class="btn" style="background:#e5e7eb;padding:12px" onclick="closeM()">إلغاء</button>
-    </div>
-  </div>
-</div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      RecaptchaVerifier,
+      signInWithPhoneNumber
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-<script>
-const now=new Date(), mNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'], dNames=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-mNames.forEach((n,i)=>mSel.innerHTML+=`<option value="${i+1}">${i+1} - ${n}</option>`);
-mSel.value=now.getMonth()+1; ySel.value=now.getFullYear();
-let db=JSON.parse(localStorage.getItem('wDB')||'{}'), shop=localStorage.getItem('wShop')||'اسم المحل', worker=localStorage.getItem('wWork')||'اسم العامل';
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBdCBSNHJ72Z47HXeYfsVZYqXSdAMPCmWM",
+      authDomain: "hisabi-workers-2026.firebaseapp.com",
+      projectId: "hisabi-workers-2026",
+      storageBucket: "hisabi-workers-2026.firebasestorage.app",
+      messagingSenderId: "608029280187",
+      appId: "1:608029280187:web:95d94b4a1f2af1b15aa69e",
+      measurementId: "G-XMFBEBLH32"
+    };
 
-function key(){return `${worker}_${ySel.value}_${mSel.value}`}
-function draw(){
-  hS.innerText=pS.innerText=shop; hW.innerText=worker; pW.innerText=`العامل: ${worker} | الشهر: ${mSel.value}/${ySel.value}`;
-  let m=+mSel.value, y=+ySel.value, days=new Date(y,m,0).getDate(), data=db[key()]||{}, tw=0, ts=0, html='';
-  for(let d=1;d<=days;d++){
-    let dn=dNames[new Date(y,m-1,d).getDay()], it=data[d]||{w:0,s:0,n:''}, w=+it.w||0, s=+it.s||0; tw+=w; ts+=s;
-    html+=`<tr onclick="openAdd(${d})"><td style="background:#f8fafc">${dn}</td><td class="${w>0?'w-on':''}">${w||'-'}</td><td class="${s>0?'s-on':''}">${s||'-'}</td><td>${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}</td><td style="text-align:right">${it.n||''}</td></tr>`;
-  }
-  tb.innerHTML=html; tW.innerText=tw.toLocaleString()+' قطعة'; tS.innerText=ts.toLocaleString();
-}
-function openAdd(d){
-  let m=+mSel.value, y=+ySel.value, days=new Date(y,m,0).getDate(); dSel.innerHTML='';
-  for(let i=1;i<=days;i++) dSel.innerHTML+=`<option value="${i}" ${i==d?'selected':''}>${i}/${m} (${dNames[new Date(y,m-1,i).getDay()]})</option>`;
-  fillDay(); mAdd.style.display='flex';
-}
-function fillDay(){let it=(db[key()]||{})[dSel.value]||{}; iW.value=it.w||''; iS.value=it.s||''; iN.value=it.n||'';}
-function saveDay(){let k=key(); db[k]=db[k]||{}; db[k][dSel.value]={w:iW.value,s:iS.value,n:iN.value}; localStorage.setItem('wDB',JSON.stringify(db)); closeM(); draw();}
-function openSet(){sName.value=shop=='اسم المحل'?'':shop; wName.value=worker=='اسم العامل'?'':worker; mSet.style.display='flex';}
-function saveSet(){if(sName.value.trim())shop=sName.value.trim(); if(wName.value.trim())worker=wName.value.trim(); localStorage.setItem('wShop',shop); localStorage.setItem('wWork',worker); closeM(); draw();}
-function closeM(){mAdd.style.display='none'; mSet.style.display='none';}
-draw();
-</script>
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const $ = (id) => document.getElementById(id);
+    const alertBox = $("alertBox");
+    const okBox = $("okBox");
+
+    let currentUser = null;
+    let confirmationResult = null;
+    let entries = [];
+
+    function showAlert(msg) {
+      okBox.style.display = "none";
+      alertBox.textContent = msg;
+      alertBox.style.display = "block";
+    }
+
+    function showOk(msg) {
+      alertBox.style.display = "none";
+      okBox.textContent = msg;
+      okBox.style.display = "block";
+    }
+
+    function clearMessages() {
+      alertBox.style.display = "none";
+      okBox.style.display = "none";
+    }
+
+    function mapAuthError(code) {
+      const map = {
+        "auth/invalid-email": "صيغة البريد الإلكتروني غير صحيحة.",
+        "auth/user-not-found": "لا يوجد حساب مسجل بهذا البريد الإلكتروني.",
+        "auth/wrong-password": "كلمة المرور غير صحيحة.",
+        "auth/invalid-credential": "بيانات الدخول غير صحيحة. تأكد من البريد وكلمة المرور.",
+        "auth/email-already-in-use": "هذا البريد الإلكتروني مستخدم بالفعل.",
+        "auth/weak-password": "كلمة المرور ضعيفة؛ يجب أن تكون 6 أحرف على الأقل.",
+        "auth/too-many-requests": "تمت المحاولة عدة مرات. يرجى الانتظار قليلًا ثم المحاولة.",
+        "auth/network-request-failed": "تعذر الاتصال بالإنترنت. تحقق من الشبكة.",
+        "auth/invalid-phone-number": "رقم الهاتف غير صحيح. أدخله مع المفتاح الدولي مثل +967.",
+        "auth/invalid-verification-code": "رمز التحقق (OTP) غير صحيح.",
+        "auth/code-expired": "انتهت صلاحية رمز التحقق. أعد إرسال الرمز."
+      };
+      return map[code] || "حدث خطأ أثناء المصادقة. يرجى المحاولة مرة أخرى.";
+    }
+
+    $("themeBtn").addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      $("themeBtn").textContent = document.body.classList.contains("light")
+        ? "الوضع الليلي"
+        : "الوضع النهاري";
+    });
+
+    $("tabEmailBtn").addEventListener("click", () => {
+      $("emailAuthForm").classList.remove("hidden");
+      $("phoneAuthForm").classList.add("hidden");
+      $("tabEmailBtn").classList.remove("secondary");
+      $("tabPhoneBtn").classList.add("secondary");
+      clearMessages();
+    });
+
+    $("tabPhoneBtn").addEventListener("click", () => {
+      $("phoneAuthForm").classList.remove("hidden");
+      $("emailAuthForm").classList.add("hidden");
+      $("tabPhoneBtn").classList.remove("secondary");
+      $("tabEmailBtn").classList.add("secondary");
+      clearMessages();
+    });
+
+    $("loginEmailBtn").addEventListener("click", async () => {
+      clearMessages();
+      const email = $("emailInput").value.trim();
+      const pass = $("passwordInput").value;
+      if (!email || !pass) return showAlert("يرجى إدخال البريد الإلكتروني وكلمة المرور.");
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        showOk("تم تسجيل الدخول بنجاح.");
+      } catch (e) {
+        showAlert(mapAuthError(e.code));
+      }
+    });
+
+    $("signupEmailBtn").addEventListener("click", async () => {
+      clearMessages();
+      const email = $("emailInput").value.trim();
+      const pass = $("passwordInput").value;
+      if (!email || !pass) return showAlert("يرجى إدخال البريد الإلكتروني وكلمة المرور لإنشاء الحساب.");
+      try {
+        await createUserWithEmailAndPassword(auth, email, pass);
+        showOk("تم إنشاء الحساب وتسجيل الدخول بنجاح.");
+      } catch (e) {
+        showAlert(mapAuthError(e.code));
+      }
+    });
+
+    function ensureRecaptcha() {
+      if (!window.recaptchaVerifier) {
+        window.recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", {
+          size: "normal"
+        });
+      }
+    }
+
+    $("sendOtpBtn").addEventListener("click", async () => {
+      clearMessages();
+      const phone = $("phoneInput").value.trim();
+      if (!phone) return showAlert("يرجى إدخال رقم الهاتف مع المفتاح الدولي.");
+      try {
+        ensureRecaptcha();
+        confirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
+        $("otpStep").classList.remove("hidden");
+        showOk("تم إرسال رمز التحقق إلى هاتفك.");
+      } catch (e) {
+        showAlert(mapAuthError(e.code));
+      }
+    });
+
+    $("verifyOtpBtn").addEventListener("click", async () => {
+      clearMessages();
+      const code = $("otpInput").value.trim();
+      if (!code || !confirmationResult) return showAlert("أدخل رمز التحقق أولًا.");
+      try {
+        await confirmationResult.confirm(code);
+        showOk("تم تأكيد الرقم وتسجيل الدخول.");
+      } catch (e) {
+        showAlert(mapAuthError(e.code));
+      }
+    });
+
+    $("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      entries = [];
+      renderEntries();
+      showOk("تم تسجيل الخروج.");
+    });
+
+    function localKey(uid) {
+      return `hisabi_entries_${uid}`;
+    }
+
+    async function loadUserData(uid) {
+      const savedLocal = localStorage.getItem(localKey(uid));
+      if (savedLocal) {
+        try { entries = JSON.parse(savedLocal) || []; } catch (_) { entries = []; }
+      }
+      renderEntries();
+
+      try {
+        const ref = doc(db, "users", uid, "appData", "main");
+        const snap = await getDoc(ref);
+        if (snap.exists() && Array.isArray(snap.data().entries)) {
+          entries = snap.data().entries;
+          localStorage.setItem(localKey(uid), JSON.stringify(entries));
+          renderEntries();
+        }
+        $("syncStatus").textContent = "متصل بالسحابة — تمت المزامنة";
+      } catch (e) {
+        $("syncStatus").textContent = "تعذرت المزامنة السحابية (تم التحميل محليًا)";
+      }
+    }
+
+    async function saveUserData() {
+      if (!currentUser) return;
+      const uid = currentUser.uid;
+      localStorage.setItem(localKey(uid), JSON.stringify(entries));
+      try {
+        const ref = doc(db, "users", uid, "appData", "main");
+        await setDoc(ref, { entries, updatedAt: new Date().toISOString() }, { merge: true });
+        $("syncStatus").textContent = "متصل بالسحابة — محفوظ";
+      } catch (e) {
+        $("syncStatus").textContent = "محفوظ محليًا — بانتظار الشبكة";
+        showAlert("تم الحفظ محليًا، وتعذر الرفع إلى السحابة الآن.");
+      }
+    }
+
+    $("syncNowBtn").addEventListener("click", async () => {
+      await saveUserData();
+      showOk("تمت مزامنة البيانات.");
+    });
+
+    $("entryForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearMessages();
+      const worker = $("workerName").value.trim();
+      const type = $("entryType").value;
+      const amount = parseFloat($("entryAmount").value);
+      const note = $("entryNote").value.trim();
+      if (!worker || isNaN(amount) || amount < 0) {
+        return showAlert("يرجى إدخال اسم العامل والمبلغ بشكل صحيح.");
+      }
+      entries.unshift({
+        id: Date.now().toString(),
+        worker,
+        type,
+        amount,
+        note,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      renderEntries();
+      await saveUserData();
+      $("entryForm").reset();
+      showOk("تم حفظ القيد.");
+    });
+
+    window.deleteEntry = async (id) => {
+      entries = entries.filter((x) => x.id !== id);
+      renderEntries();
+      await saveUserData();
+    };
+
+    function renderEntries() {
+      const tbody = $("entriesBody");
+      tbody.innerHTML = "";
+      let earned = 0;
+      let withdrawn = 0;
+
+      for (const item of entries) {
+        if (item.type === "production") earned += Number(item.amount) || 0;
+        else withdrawn += Number(item.amount) || 0;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${escapeHtml(item.worker)}<div class="muted">${escapeHtml(item.date || "")}</div></td>
+          <td>${item.type === "production" ? "إنتاج" : "سحب"}</td>
+          <td>${Number(item.amount).toLocaleString()}</td>
+          <td>${escapeHtml(item.note || "-")}</td>
+          <td><button type="button" class="danger btn-sm" onclick="deleteEntry('${item.id}')">حذف</button></td>
+        `;
+        tbody.appendChild(tr);
+      }
+
+      $("totalEarned").textContent = earned.toLocaleString();
+      $("totalWithdrawn").textContent = withdrawn.toLocaleString();
+      $("totalBalance").textContent = (earned - withdrawn).toLocaleString();
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    $("shareWaBtn").addEventListener("click", () => {
+      const earned = $("totalEarned").textContent;
+      const withdrawn = $("totalWithdrawn").textContent;
+      const balance = $("totalBalance").textContent;
+      const text = encodeURIComponent(
+        `كشف حساب العمال\nإجمالي الإنتاج: ${earned}\nإجمالي المسحوبات: ${withdrawn}\nالصافي المستحق: ${balance}`
+      );
+      window.open(`https://wa.me/?text=${text}`, "_blank");
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (user) {
+        $("authCard").classList.add("hidden");
+        $("appCard").classList.remove("hidden");
+        $("logoutBtn").classList.remove("hidden");
+        $("userLabel").textContent = user.email || user.phoneNumber || user.uid;
+        await loadUserData(user.uid);
+      } else {
+        $("authCard").classList.remove("hidden");
+        $("appCard").classList.add("hidden");
+        $("logoutBtn").classList.add("hidden");
+        $("syncStatus").textContent = "يرجى تسجيل الدخول للمزامنة السحابية";
+      }
+    });
+  </script>
 </body>
 </html>
