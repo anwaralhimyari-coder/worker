@@ -93,6 +93,7 @@
       border-radius: 10px;
       margin-bottom: 12px;
       display: none;
+      word-break: break-word;
     }
     body.light .alert { color: #991b1b; }
     .ok {
@@ -175,7 +176,21 @@
 
       <div id="phoneAuthForm" class="hidden">
         <h2>الدخول برقم الهاتف</h2>
-        <input type="tel" id="phoneInput" placeholder="رقم الهاتف مع المفتاح الدولي (مثال: +967770000000)" />
+        <div class="row" style="gap:8px; align-items:stretch;">
+          <select id="countryCode" style="width: 38%; margin-bottom: 10px;">
+            <option value="+967" selected>🇾🇪 اليمن (+967)</option>
+            <option value="+966">🇸🇦 السعودية (+966)</option>
+            <option value="+20">🇪🇬 مصر (+20)</option>
+            <option value="+971">🇦🇪 الإمارات (+971)</option>
+            <option value="+968">🇴🇲 عمان (+968)</option>
+            <option value="+974">🇶🇦 قطر (+974)</option>
+            <option value="+965">🇰🇼 الكويت (+965)</option>
+            <option value="+962">🇯🇴 الأردن (+962)</option>
+            <option value="+90">🇹🇷 تركيا (+90)</option>
+            <option value="+1">🇺🇸 أمريكا/كندا (+1)</option>
+          </select>
+          <input type="tel" id="phoneInput" placeholder="770000000" style="width: 60%; margin-bottom: 10px;" />
+        </div>
         <div id="recaptcha-container"></div>
         <button type="button" id="sendOtpBtn">إرسال رمز التحقق</button>
         <div id="otpStep" class="hidden">
@@ -303,7 +318,8 @@
       okBox.style.display = "none";
     }
 
-    function mapAuthError(code) {
+    function mapAuthError(err) {
+      const code = err?.code || "";
       const map = {
         "auth/invalid-email": "صيغة البريد الإلكتروني غير صحيحة.",
         "auth/user-not-found": "لا يوجد حساب مسجل بهذا البريد الإلكتروني.",
@@ -315,9 +331,12 @@
         "auth/network-request-failed": "تعذر الاتصال بالإنترنت. تحقق من الشبكة.",
         "auth/invalid-phone-number": "رقم الهاتف غير صحيح. أدخله مع المفتاح الدولي مثل +967.",
         "auth/invalid-verification-code": "رمز التحقق (OTP) غير صحيح.",
-        "auth/code-expired": "انتهت صلاحية رمز التحقق. أعد إرسال الرمز."
+        "auth/code-expired": "انتهت صلاحية رمز التحقق. أعد إرسال الرمز.",
+        "auth/operation-not-allowed": "طريقة الدخول هذه غير مفعّلة في Firebase Console.",
+        "auth/unauthorized-domain": "نطاق الموقع غير مضاف في Authorized domains داخل Firebase."
       };
-      return map[code] || "حدث خطأ أثناء المصادقة. يرجى المحاولة مرة أخرى.";
+      const base = map[code] || "حدث خطأ أثناء المصادقة.";
+      return code ? `${base} (${code})` : base;
     }
 
     $("themeBtn").addEventListener("click", () => {
@@ -352,7 +371,7 @@
         await signInWithEmailAndPassword(auth, email, pass);
         showOk("تم تسجيل الدخول بنجاح.");
       } catch (e) {
-        showAlert(mapAuthError(e.code));
+        showAlert(mapAuthError(e));
       }
     });
 
@@ -365,7 +384,7 @@
         await createUserWithEmailAndPassword(auth, email, pass);
         showOk("تم إنشاء الحساب وتسجيل الدخول بنجاح.");
       } catch (e) {
-        showAlert(mapAuthError(e.code));
+        showAlert(mapAuthError(e));
       }
     });
 
@@ -379,15 +398,28 @@
 
     $("sendOtpBtn").addEventListener("click", async () => {
       clearMessages();
-      const phone = $("phoneInput").value.trim();
-      if (!phone) return showAlert("يرجى إدخال رقم الهاتف مع المفتاح الدولي.");
+      if (location.protocol !== "https:" && location.hostname !== "localhost") {
+        return showAlert("إرسال OTP يتطلب فتح الموقع عبر HTTPS (مثل GitHub Pages).");
+      }
+      const code = $("countryCode").value;
+      const rawPhone = $("phoneInput").value.trim().replace(/\s+/g, "");
+      if (!rawPhone) return showAlert("يرجى إدخال رقم الهاتف.");
+
+      const phone = rawPhone.startsWith("+")
+        ? rawPhone
+        : `${code}${rawPhone.replace(/^0+/, "")}`;
+
       try {
         ensureRecaptcha();
         confirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
         $("otpStep").classList.remove("hidden");
-        showOk("تم إرسال رمز التحقق إلى هاتفك.");
+        showOk(`تم إرسال رمز التحقق إلى ${phone}.`);
       } catch (e) {
-        showAlert(mapAuthError(e.code));
+        if (window.recaptchaVerifier) {
+          try { window.recaptchaVerifier.clear(); } catch (_) {}
+          window.recaptchaVerifier = null;
+        }
+        showAlert(mapAuthError(e));
       }
     });
 
@@ -399,7 +431,7 @@
         await confirmationResult.confirm(code);
         showOk("تم تأكيد الرقم وتسجيل الدخول.");
       } catch (e) {
-        showAlert(mapAuthError(e.code));
+        showAlert(mapAuthError(e));
       }
     });
 
